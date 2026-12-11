@@ -1,0 +1,30 @@
+# Inference server only (the camera app runs on the host: ./run.sh client).
+#   ./run.sh up      start (needs models/yolox_l_fp16.engine: ./run.sh build-engine)
+#   ./run.sh down    stop
+# Env: SERVER_PORT (default 8000), MODELS_DIR (default ./models)
+services:
+  inference:
+    image: yolo-infer-server:latest
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+      network: host
+      args:
+        SLIM_IMAGE: ${SLIM_IMAGE:-l4t-inference-slim:r36.3.0}
+        FULL_IMAGE: ${FULL_IMAGE:-l4t-inference-slim:full}
+    runtime: nvidia
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${SERVER_PORT:-8000}:8000"      # loopback only: never expose the inference port to the network
+    volumes:
+      - "${MODELS_DIR:-./models}:/models:ro"
+    environment:
+      ENGINE_PATH: /models/${ENGINE_FILE:-yolox_l_fp16.engine}
+      LABELS_PATH: /models/${LABELS_FILE:-coco_labels.txt}
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

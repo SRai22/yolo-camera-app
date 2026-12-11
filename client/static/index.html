@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YOLO camera</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>YOLO camera</h1>
+    <div class="pills">
+      <span class="pill" id="pill-server">Server: …</span>
+      <span class="pill" id="pill-camera">Camera: …</span>
+      <span class="pill neutral"><span id="fps">0.0</span> fps</span>
+      <span class="pill neutral"><span id="rtt">0</span> ms</span>
+    </div>
+  </header>
+
+  <div id="banner" class="banner" hidden></div>
+
+  <main>
+    <section class="video-card">
+      <div class="video-wrap">
+        <img id="video" src="/stream.mjpg" alt="Live camera with detections">
+        <div id="no-video" class="no-video">Waiting for camera…</div>
+      </div>
+      <div class="meta"><span id="frame-size">–</span><span id="timings">–</span></div>
+    </section>
+
+    <aside>
+      <section class="card">
+        <h2>Detections <span id="total" class="badge">0</span></h2>
+        <ul id="counts" class="counts"></ul>
+        <table>
+          <thead><tr><th>Object</th><th>Conf.</th><th>Box (x, y, w, h)</th></tr></thead>
+          <tbody id="dets"></tbody>
+        </table>
+        <p id="no-dets" class="muted">Nothing detected.</p>
+      </section>
+
+      <section class="card">
+        <h2>Controls</h2>
+        <button id="toggle" class="primary" type="button">Pause detection</button>
+
+        <label for="camera">Camera</label>
+        <select id="camera"></select>
+
+        <label for="box-conf">Objectness threshold <output id="box-conf-val">0.50</output></label>
+        <input id="box-conf" type="range" min="0" max="1" step="0.01" value="0.5">
+
+        <label for="class-conf">Class confidence <output id="class-conf-val">0.40</output></label>
+        <input id="class-conf" type="range" min="0" max="1" step="0.01" value="0.4">
+
+        <label for="nms-iou">NMS overlap (IoU) <output id="nms-iou-val">0.50</output></label>
+        <input id="nms-iou" type="range" min="0" max="1" step="0.01" value="0.5">
+
+        <label class="check"><input id="per-class" type="checkbox"> NMS per class</label>
+      </section>
+    </aside>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
